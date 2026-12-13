@@ -10,6 +10,12 @@ told apart from anything added another way.
   --dry-run          count what would be written, change nothing
   --review N         print N random matches (our tags against LRCLIB's) for spot-checking
   --output-root DIR  write the .lrc files under DIR instead of next to the tracks
+
+The exclusions file (default ~/.local/share/music-lyrics/no-lyrics.txt) lists, one per line,
+either a top-level artist folder (no lyrics for anything in it, except tracks with "vocal"
+in the title) or a track path relative to the library (no lyrics for that track). Lines
+starting with # are comments. Use it for wrong lyrics that pass every automatic check,
+such as instrumental jazz that LRCLIB has junk records for.
 """
 
 import argparse
@@ -47,6 +53,24 @@ def existing_is_synced(lyrics_path):
         return any(re.match(r'\s*\[\d+:\d', line) for line in lyrics_file)
 
 
+def load_exclusions(exclusions_path):
+    artist_folders, track_paths = set(), set()
+    if os.path.exists(exclusions_path):
+        with open(exclusions_path, encoding='utf-8') as exclusions_file:
+            for line in exclusions_file:
+                line = line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                (track_paths if '/' in line else artist_folders).add(line)
+    return artist_folders, track_paths
+
+
+def is_excluded(entry, artist_folders, track_paths):
+    if entry['path'] in track_paths:
+        return True
+    return entry['path'].split('/')[0] in artist_folders and not re.search(r'vocal', entry['title'], re.IGNORECASE)
+
+
 def lyrics_path_for(root, relative_audio_path):
     stem, _extension = os.path.splitext(relative_audio_path)
     return os.path.join(root, stem + '.lrc')
@@ -70,6 +94,7 @@ def main():
     parser.add_argument('--results', default=os.path.expanduser('~/.local/share/music-lyrics/results.jsonl'))
     parser.add_argument('--written', default=os.path.expanduser('~/.local/share/music-lyrics/written.jsonl'))
     parser.add_argument('--output-root', help='write under this folder instead of the library')
+    parser.add_argument('--exclusions', default=os.path.expanduser('~/.local/share/music-lyrics/no-lyrics.txt'))
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--review', type=int, default=0)
     arguments = parser.parse_args()
@@ -86,6 +111,10 @@ def main():
     instrumental_release_count = sum(1 for entry in found_entries if is_instrumental_release(entry))
     found_entries = [entry for entry in found_entries if not is_instrumental_release(entry)]
     print(f'skipped as instrumental or karaoke releases: {instrumental_release_count}')
+    artist_folders, track_paths = load_exclusions(arguments.exclusions)
+    excluded_count = sum(1 for entry in found_entries if is_excluded(entry, artist_folders, track_paths))
+    found_entries = [entry for entry in found_entries if not is_excluded(entry, artist_folders, track_paths)]
+    print(f'skipped by the exclusions file: {excluded_count}')
     if arguments.review:
         review(found_entries, arguments.review)
         return 0

@@ -42,6 +42,8 @@ Synced lyrics are used when their timestamps never go backwards, end before the 
 
 Instrumental and karaoke releases get no lyrics even if LRCLIB has some; a cappella tracks keep theirs.
 
+Some wrong lyrics pass every check anyway, mostly instrumental jazz that LRCLIB has lyrics from other songs filed under. List those in `~/.local/share/music-lyrics/no-lyrics.txt`, one per line: an artist folder (nothing in it gets lyrics, except tracks with "vocal" in the title) or a single track path relative to the library. Lines starting with `#` are comments.
+
 ### Usage
 
 Python 3 only, no packages to install; MP3 support uses `ffprobe` from FFmpeg. Results and the list of written files are kept in `~/.local/share/music-lyrics/`. Point the scripts at your library with `--library` (the default is `/mnt/media/music`); see `--help` for the rest.
