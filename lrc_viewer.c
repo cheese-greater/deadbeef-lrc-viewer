@@ -12,6 +12,8 @@
 
 #include <gtk/gtk.h>
 
+/* streamer_get_playing_track_safe needs plugin API 1.16 (DeaDBeeF 1.9); pinning the level makes newer calls a compile error. */
+#define DDB_API_LEVEL 16
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/gtkui_api.h>
 
@@ -479,7 +481,7 @@ static int lrc_viewer_disconnect (void) {
 
 static DB_misc_t plugin = {
     .plugin.api_vmajor = 1,
-    .plugin.api_vminor = 10,
+    .plugin.api_vminor = 16,
     .plugin.version_major = 1,
     .plugin.version_minor = 0,
     .plugin.type = DB_PLUGIN_MISC,

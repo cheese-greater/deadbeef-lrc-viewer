@@ -18,7 +18,7 @@ A read-only lyrics panel for [DeaDBeeF](https://deadbeef.sourceforge.io/) (GTK3)
 
 ## Build and install
 
-Needs the DeaDBeeF plugin headers (`deadbeef/deadbeef.h` and `deadbeef/gtkui_api.h`, installed with the player or a `deadbeef-plugin-dev` style package), GTK 3 development files, and a C compiler.
+Works with DeaDBeeF 1.9 or newer. Needs the DeaDBeeF plugin headers (`deadbeef/deadbeef.h` and `deadbeef/gtkui_api.h`, installed with the player or a `deadbeef-plugin-dev` style package), GTK 3 development files, and a C compiler.
 
 ```
 make install   # builds and copies lrc_viewer_gtk3.so to ~/.local/lib/deadbeef
