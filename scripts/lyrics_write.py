@@ -42,6 +42,11 @@ def is_instrumental_release(entry):
     return bool(INSTRUMENTAL_PATTERN.search(entry['album'])) and not VOCALS_ONLY_PATTERN.search(entry['title'])
 
 
+def existing_is_synced(lyrics_path):
+    with open(lyrics_path, encoding='utf-8', errors='replace') as lyrics_file:
+        return any(re.match(r'\s*\[\d+:\d', line) for line in lyrics_file)
+
+
 def lyrics_path_for(root, relative_audio_path):
     stem, _extension = os.path.splitext(relative_audio_path)
     return os.path.join(root, stem + '.lrc')
@@ -93,7 +98,8 @@ def main():
                 if line.strip():
                     written_entry = json.loads(line)
                     written_checksums[written_entry['path']] = written_entry['sha256']
-    write_counts = {'written': 0, 'updated': 0, 'unchanged': 0, 'already has .lrc': 0, 'track missing': 0}
+    write_counts = {'written': 0, 'updated': 0, 'unchanged': 0, 'kept synced over plain': 0, 'already has .lrc': 0,
+                    'track missing': 0}
     written_file = None if arguments.dry_run else open(arguments.written, 'a', encoding='utf-8')
     for entry in sorted(found_entries, key=lambda entry: entry['path']):
         if not os.path.exists(os.path.join(arguments.library, entry['path'])):
@@ -109,6 +115,9 @@ def main():
                 continue
             if existing_checksum == new_checksum:
                 write_counts['unchanged'] += 1
+                continue
+            if entry['kind'] == 'plain' and existing_is_synced(target_path):
+                write_counts['kept synced over plain'] += 1
                 continue
             write_counts['updated'] += 1
         else:
