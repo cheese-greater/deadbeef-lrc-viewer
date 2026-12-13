@@ -488,7 +488,7 @@ static DB_misc_t plugin = {
     .plugin.descr = "Shows the .lrc file next to the playing track, synced when it has timestamps.\n"
                     "Read-only: never writes tags or files and never goes online.\n"
                     "Add it with View > Design Mode.",
-    .plugin.copyright = "Personal use",
+    .plugin.copyright = "MIT License, Copyright (c) 2026 Joe Eager",
     .plugin.website = "https://github.com/cheese-greater/deadbeef-lrc-viewer",
     .plugin.connect = lrc_viewer_connect,
     .plugin.disconnect = lrc_viewer_disconnect,
